@@ -1,6 +1,4 @@
 import {
-  ClipboardCopy,
-  ClipboardPaste,
   FolderOpen,
   Moon,
   Redo2,
@@ -17,13 +15,10 @@ interface ToolbarProps {
   pendingCount: number;
   canUndo: boolean;
   canRedo: boolean;
-  hasCopiedCrs: boolean;
   isDark: boolean;
   onOpenFiles: () => void;
   onUndo: () => void;
   onRedo: () => void;
-  onCopyCrs: () => void;
-  onPasteCrs: () => void;
   onOpenPrivacyModal: () => void;
   onOpenSaveModal: () => void;
   onToggleTheme: () => void;
@@ -35,13 +30,10 @@ export function Toolbar({
   pendingCount,
   canUndo,
   canRedo,
-  hasCopiedCrs,
   isDark,
   onOpenFiles,
   onUndo,
   onRedo,
-  onCopyCrs,
-  onPasteCrs,
   onOpenPrivacyModal,
   onOpenSaveModal,
   onToggleTheme,
@@ -74,27 +66,6 @@ export function Toolbar({
           className="rounded p-1.5 text-zinc-600 transition hover:bg-zinc-100 disabled:opacity-35 dark:text-zinc-300 dark:hover:bg-zinc-800"
         >
           <Redo2 className="h-4 w-4" />
-        </button>
-
-        <div className="mx-1 h-5 w-px bg-zinc-200 dark:bg-zinc-700" />
-
-        <button
-          onClick={onCopyCrs}
-          disabled={!hasActivePhoto}
-          title="Copy Lightroom Settings"
-          className="flex items-center gap-1 rounded px-2 py-1 text-xs text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-35 dark:text-zinc-300 dark:hover:bg-zinc-800"
-        >
-          <ClipboardCopy className="h-3.5 w-3.5" />
-          Copy LR
-        </button>
-        <button
-          onClick={onPasteCrs}
-          disabled={!hasActivePhoto || !hasCopiedCrs}
-          title="Paste Lightroom Settings"
-          className="flex items-center gap-1 rounded px-2 py-1 text-xs text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-35 dark:text-zinc-300 dark:hover:bg-zinc-800"
-        >
-          <ClipboardPaste className="h-3.5 w-3.5" />
-          Paste LR
         </button>
       </div>
 

@@ -149,3 +149,33 @@ export interface LightroomSummary {
   crop: CropInfo;
   history: HistoryEntry[];
 }
+
+export type AiBadgeSeverity = "generative" | "assisted" | "credentials" | "camera" | "none";
+
+export interface AiFinding {
+  id: string;
+  source: "Lightroom" | "Photoshop" | "History" | "C2PA" | "IPTC";
+  category: "generative" | "assisted" | "mask" | "credentials";
+  label: string;
+  detail: string;
+}
+
+export interface ContentCredentialAction {
+  action: string;
+  digitalSourceType?: string;
+  softwareAgent?: string;
+  description?: string;
+}
+
+export interface AiAndCredentialsSummary {
+  severity: AiBadgeSeverity;
+  headline: string;
+  digitalSourceTypeRaw: string | null;
+  digitalSourceTypeLabel: string | null;
+  findings: AiFinding[];
+  hasContentCredentials: boolean;
+  claimGenerator: string | null;
+  provenanceUrl: string | null;
+  c2paActions: ContentCredentialAction[];
+  rawCredentialTags: Array<{ tag: string; value: MetadataValue }>;
+}

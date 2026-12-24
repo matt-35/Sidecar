@@ -1,18 +1,17 @@
-import { Check, ChevronDown, ChevronRight, Copy, RotateCcw, Search, Sparkles } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, Copy, Search, Sparkles } from "lucide-react";
 import { useState } from "react";
-import { buildResetEdits, formatLightroomSummaryText } from "../lib/lightroom";
-import type { LightroomFieldState, LightroomPanelId, LightroomSummary, MetadataValue } from "../lib/types";
+import { formatLightroomSummaryText } from "../lib/lightroom";
+import type { LightroomFieldState, LightroomSummary } from "../lib/types";
 import { ColorGradingWheels } from "./ColorGradingWheels";
+import { LightroomSlider } from "./LightroomSlider";
 import { ToneCurveChart } from "./ToneCurveChart";
 
 interface LightroomTabProps {
   fileName: string;
   summary: LightroomSummary;
-  onUpdateField: (tag: string, value: MetadataValue) => void;
-  onBatchUpdate: (edits: Record<string, MetadataValue>) => void;
 }
 
-export function LightroomTab({ fileName, summary, onUpdateField, onBatchUpdate }: LightroomTabProps) {
+export function LightroomTab({ fileName, summary }: LightroomTabProps) {
   const [appliedOnly, setAppliedOnly] = useState(true);
   const [query, setQuery] = useState("");
   const [copied, setCopied] = useState(false);
@@ -41,89 +40,40 @@ export function LightroomTab({ fileName, summary, onUpdateField, onBatchUpdate }
   const renderField = (f: LightroomFieldState) => {
     const { def, value, isModified, formatted } = f;
 
+    if (def.control === "slider") {
+      return (
+        <LightroomSlider
+          key={def.tag}
+          def={def}
+          value={value}
+          isModified={isModified}
+          formatted={formatted}
+        />
+      );
+    }
+
     return (
       <div
         key={def.tag}
-        className={`rounded-md px-2 py-1.5 transition ${
-          isModified ? "bg-amber-500/8" : "hover:bg-zinc-100/70 dark:hover:bg-zinc-800/40"
+        className={`flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-[11px] ${
+          isModified ? "bg-amber-500/[0.06]" : ""
         }`}
       >
-        <div className="flex items-center justify-between gap-2 text-[11px]">
-          <span className="flex items-center gap-1.5 text-zinc-700 dark:text-zinc-300">
-            {def.colorDot && (
-              <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: def.colorDot }} />
-            )}
-            <span className={isModified ? "font-medium text-zinc-900 dark:text-zinc-100" : ""}>{def.label}</span>
+        <span className="flex items-center gap-1.5 text-zinc-700 dark:text-zinc-300">
+          {def.colorDot && (
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: def.colorDot }} />
+          )}
+          <span className={isModified ? "font-medium text-zinc-900 dark:text-zinc-100" : ""}>
+            {def.label}
           </span>
-          <span
-            className={`font-mono text-[11px] ${
-              isModified ? "font-semibold text-amber-600 dark:text-amber-400" : "text-zinc-400"
-            }`}
-          >
-            {formatted}
-          </span>
-        </div>
-
-        <div className="mt-1">
-          {def.control === "slider" && (
-            <input
-              type="range"
-              min={def.min ?? -100}
-              max={def.max ?? 100}
-              step={def.step ?? 1}
-              value={Number(value) || 0}
-              onChange={(e) => onUpdateField(def.tag, Number(e.target.value))}
-              className="h-1.5 w-full cursor-pointer rounded-lg bg-zinc-200 dark:bg-zinc-800"
-            />
-          )}
-
-          {def.control === "number" && (
-            <input
-              type="number"
-              min={def.min}
-              max={def.max}
-              step={def.step ?? 0.01}
-              value={Number(value) || 0}
-              onChange={(e) => onUpdateField(def.tag, Number(e.target.value))}
-              className="w-full rounded border border-zinc-300 bg-white px-2 py-1 font-mono text-[11px] text-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
-            />
-          )}
-
-          {def.control === "select" && def.options && (
-            <select
-              value={String(value)}
-              onChange={(e) => onUpdateField(def.tag, e.target.value)}
-              className="w-full rounded border border-zinc-300 bg-white px-2 py-1 text-[11px] text-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
-            >
-              {def.options.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
-          )}
-
-          {def.control === "boolean" && (
-            <label className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] text-zinc-600 dark:text-zinc-300">
-              <input
-                type="checkbox"
-                checked={Boolean(value === true || value === "True" || value === 1 || value === "1")}
-                onChange={(e) => onUpdateField(def.tag, e.target.checked)}
-                className="rounded border-zinc-300 accent-amber-500"
-              />
-              {value === true || value === "True" || value === 1 || value === "1" ? "Enabled" : "Disabled"}
-            </label>
-          )}
-
-          {def.control === "string" && (
-            <input
-              type="text"
-              value={String(value ?? "")}
-              onChange={(e) => onUpdateField(def.tag, e.target.value)}
-              className="w-full rounded border border-zinc-300 bg-white px-2 py-1 text-[11px] text-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
-            />
-          )}
-        </div>
+        </span>
+        <span
+          className={`font-mono text-[11px] tabular-nums ${
+            isModified ? "font-semibold text-amber-600 dark:text-amber-400" : "text-zinc-400 dark:text-zinc-500"
+          }`}
+        >
+          {formatted}
+        </span>
       </div>
     );
   };
@@ -141,12 +91,11 @@ export function LightroomTab({ fileName, summary, onUpdateField, onBatchUpdate }
             <p className="text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
               This image has no <code className="rounded bg-zinc-200 px-1 dark:bg-zinc-800">XMP-crs:</code>{" "}
               develop tags. That usually means metadata was stripped on export, it came straight out of camera,
-              or it was edited in another app. You can still stage edits below or toggle{" "}
-              <strong>All Tags</strong> to inspect defaults.
+              or it was edited in another app.
             </p>
           </div>
         ) : (
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
@@ -158,7 +107,11 @@ export function LightroomTab({ fileName, summary, onUpdateField, onBatchUpdate }
                     <span>· {summary.lookName ?? summary.cameraProfile}</span>
                   )}
                   {summary.isBlackAndWhite && <span>· B&W</span>}
-                  {summary.masks.length > 0 && <span>· {summary.masks.length} mask{summary.masks.length === 1 ? "" : "s"}</span>}
+                  {summary.masks.length > 0 && (
+                    <span>
+                      · {summary.masks.length} mask{summary.masks.length === 1 ? "" : "s"}
+                    </span>
+                  )}
                   {summary.crop.hasCrop && <span>· Cropped</span>}
                 </div>
               </div>
@@ -171,8 +124,8 @@ export function LightroomTab({ fileName, summary, onUpdateField, onBatchUpdate }
                 {copied ? "Copied" : "Copy"}
               </button>
             </div>
-            <p className="text-[10px] text-amber-600/90 dark:text-amber-400/80">
-              Note: Editing <code>crs:</code> tags updates XMP metadata only; it does not re-render pixels.
+            <p className="text-[10px] text-zinc-500 dark:text-zinc-400">
+              Read-only view of embedded Lightroom / Camera Raw develop settings.
             </p>
           </div>
         )}
@@ -202,19 +155,6 @@ export function LightroomTab({ fileName, summary, onUpdateField, onBatchUpdate }
         </button>
       </div>
 
-      {/* Reset All */}
-      {summary.totalModified > 0 && (
-        <div className="flex justify-end">
-          <button
-            onClick={() => onBatchUpdate(buildResetEdits())}
-            className="flex items-center gap-1 text-[11px] text-zinc-500 hover:text-red-500"
-          >
-            <RotateCcw className="h-3 w-3" />
-            Reset all Lightroom fields
-          </button>
-        </div>
-      )}
-
       {/* Develop panels */}
       <div className="space-y-2">
         {summary.panels.map((panel) => {
@@ -241,36 +181,25 @@ export function LightroomTab({ fileName, summary, onUpdateField, onBatchUpdate }
               key={panel.id}
               className="overflow-hidden rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/50"
             >
-              <div className="flex items-center justify-between px-2.5 py-2 hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
-                <button
-                  onClick={() => togglePanel(panel.id)}
-                  className="flex flex-1 items-center gap-1.5 text-left text-xs font-semibold text-zinc-800 dark:text-zinc-200"
-                >
-                  {isOpen ? (
-                    <ChevronDown className="h-3.5 w-3.5 text-zinc-400" />
-                  ) : (
-                    <ChevronRight className="h-3.5 w-3.5 text-zinc-400" />
-                  )}
-                  {panel.title}
-                  {panel.modifiedCount > 0 && (
-                    <span className="ml-1 rounded-full bg-amber-500/20 px-1.5 text-[10px] font-medium text-amber-600 dark:text-amber-400">
-                      {panel.modifiedCount}
-                    </span>
-                  )}
-                </button>
-                {panel.modifiedCount > 0 && (
-                  <button
-                    onClick={() => onBatchUpdate(buildResetEdits(panel.id as LightroomPanelId))}
-                    title={`Reset ${panel.title}`}
-                    className="rounded p-1 text-zinc-400 hover:bg-zinc-200 hover:text-zinc-700 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
-                  >
-                    <RotateCcw className="h-3 w-3" />
-                  </button>
+              <button
+                onClick={() => togglePanel(panel.id)}
+                className="flex w-full items-center gap-1.5 px-2.5 py-2 text-left text-xs font-semibold text-zinc-800 hover:bg-zinc-50 dark:text-zinc-200 dark:hover:bg-zinc-800/50"
+              >
+                {isOpen ? (
+                  <ChevronDown className="h-3.5 w-3.5 text-zinc-400" />
+                ) : (
+                  <ChevronRight className="h-3.5 w-3.5 text-zinc-400" />
                 )}
-              </div>
+                {panel.title}
+                {panel.modifiedCount > 0 && (
+                  <span className="ml-1 rounded-full bg-amber-500/20 px-1.5 text-[10px] font-medium text-amber-600 dark:text-amber-400">
+                    {panel.modifiedCount}
+                  </span>
+                )}
+              </button>
 
               {isOpen && (
-                <div className="space-y-2 border-t border-zinc-200 p-2 dark:border-zinc-800">
+                <div className="space-y-1 border-t border-zinc-200 p-2 dark:border-zinc-800">
                   {showCurve && <ToneCurveChart curves={summary.curves} />}
                   {showGrading && (
                     <ColorGradingWheels

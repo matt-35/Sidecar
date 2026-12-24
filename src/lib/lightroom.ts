@@ -16,6 +16,9 @@ import type {
 
 function getTagValue(meta: RawMetadata, tag: string): MetadataValue | undefined {
   if (tag in meta) return meta[tag];
+  if (tag === "XMP-crs:Temperature" && "XMP-crs:ColorTemperature" in meta) {
+    return meta["XMP-crs:ColorTemperature"];
+  }
   // Fallback: match by short key if group name differs slightly
   const short = tag.split(":")[1];
   if (short && short in meta) return meta[short];

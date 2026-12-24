@@ -8,7 +8,7 @@ import { Inspector } from "./components/Inspector";
 import { PrivacyStripModal } from "./components/PrivacyStripModal";
 import { SaveConfirmModal } from "./components/SaveConfirmModal";
 import { Toolbar } from "./components/Toolbar";
-import { extractCopyableCrsSettings, parseLightroomEdits } from "./lib/lightroom";
+import { parseLightroomEdits } from "./lib/lightroom";
 import { computePendingChanges, getEffectiveMetadata } from "./lib/metadataDiff";
 import type { ExifToolStatus, MetadataValue, PhotoItem, RawMetadata, SaveOptions, StripOptions } from "./lib/types";
 
@@ -23,7 +23,6 @@ export default function App() {
   const [exifStatus, setExifStatus] = useState<ExifToolStatus | null>(null);
   const [photos, setPhotos] = useState<PhotoItem[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [copiedCrs, setCopiedCrs] = useState<Record<string, MetadataValue> | null>(null);
   const [isDark, setIsDark] = useState(true);
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
   const [showSaveModal, setShowSaveModal] = useState(false);
@@ -232,19 +231,6 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [handleUndo, handleRedo, pendingChanges.length]);
 
-  const handleCopyCrs = () => {
-    if (!effectiveMeta) return;
-    const copied = extractCopyableCrsSettings(effectiveMeta);
-    setCopiedCrs(copied);
-    showToast("ok", `Copied ${Object.keys(copied).length} Lightroom settings.`);
-  };
-
-  const handlePasteCrs = () => {
-    if (!copiedCrs) return;
-    applyBatchEdits(copiedCrs);
-    showToast("ok", `Pasted ${Object.keys(copiedCrs).length} Lightroom settings.`);
-  };
-
   const handleSave = async (options: SaveOptions) => {
     if (!activePhoto) return;
     const payload: Record<string, MetadataValue> = {};
@@ -320,13 +306,10 @@ export default function App() {
         pendingCount={pendingChanges.length}
         canUndo={Boolean(activePhoto && activePhoto.undoStack.length > 0)}
         canRedo={Boolean(activePhoto && activePhoto.redoStack.length > 0)}
-        hasCopiedCrs={Boolean(copiedCrs)}
         isDark={isDark}
         onOpenFiles={() => void handleOpenFiles()}
         onUndo={handleUndo}
         onRedo={handleRedo}
-        onCopyCrs={handleCopyCrs}
-        onPasteCrs={handlePasteCrs}
         onOpenPrivacyModal={() => setShowPrivacyModal(true)}
         onOpenSaveModal={() => setShowSaveModal(true)}
         onToggleTheme={() => setIsDark((d) => !d)}
