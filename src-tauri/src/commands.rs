@@ -1,11 +1,15 @@
+use crate::batch::{run_batch_clean, scan_image_files, BatchCleanReport, BatchCleanRequest};
 use crate::exiftool::{probe_exiftool, ExifToolProcess, ExifToolStatus, SaveOptions, StripOptions};
 use serde_json::{Map, Value};
 use std::collections::HashMap;
-use std::sync::Mutex;
-use tauri::State;
+use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+use tauri::{AppHandle, Emitter, State};
 
 pub struct AppState {
     pub exiftool: Mutex<Option<ExifToolProcess>>,
+    pub cancel_batch: Arc<AtomicBool>,
 }
 
 impl AppState {
@@ -84,4 +88,46 @@ pub fn save_clean_copy(
     let proc = guard.as_ref().ok_or("ExifTool process unavailable")?;
     proc.strip_metadata(&src, &dest, &options)
         .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn scan_folder_images(
+    folder: String,
+    recursive: bool,
+    extensions: Vec<String>,
+) -> Result<Vec<String>, String> {
+    let path = Path::new(&folder);
+    if !path.is_dir() {
+        return Err("Selected path is not a folder.".to_string());
+    }
+    Ok(scan_image_files(path, recursive, &extensions)
+        .into_iter()
+        .map(|p| p.to_string_lossy().to_string())
+        .collect())
+}
+
+#[tauri::command]
+pub async fn start_batch_clean(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    request: BatchCleanRequest,
+) -> Result<BatchCleanReport, String> {
+    state.cancel_batch.store(false, Ordering::Relaxed);
+    state.ensure_exiftool()?;
+
+    let guard = state
+        .exiftool
+        .lock()
+        .map_err(|_| "Failed to lock ExifTool state".to_string())?;
+    let proc = guard.as_ref().ok_or("ExifTool process unavailable")?;
+    let cancel_flag = Arc::clone(&state.cancel_batch);
+
+    run_batch_clean(proc, &request, &cancel_flag, |event| {
+        let _ = app.emit("batch-clean-progress", event);
+    })
+}
+
+#[tauri::command]
+pub fn cancel_batch_clean(state: State<'_, AppState>) {
+    state.cancel_batch.store(true, Ordering::Relaxed);
 }

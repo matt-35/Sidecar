@@ -47,6 +47,7 @@ pub struct StripOptions {
     pub strip_serials: bool,
     pub strip_personal: bool,
     pub strip_lightroom: bool,
+    pub strip_credentials: bool,
     pub strip_history: bool,
     pub strip_thumbnails: bool,
     pub strip_technical: bool,
@@ -62,11 +63,36 @@ pub struct ExifToolProcess {
     arg_seq: u64,
 }
 
-/// Locate ExifTool binary on the current machine (PATH + common macOS/Windows paths).
+/// Locate ExifTool binary: bundled app resources first, then PATH / system fallbacks.
 pub fn find_exiftool() -> Option<PathBuf> {
     let binary_name = if cfg!(windows) { "exiftool.exe" } else { "exiftool" };
 
-    // 1. Check PATH
+    // 1. Check bundled resource directory inside the packaged app
+    if let Ok(exe_path) = std::env::current_exe() {
+        if let Some(exe_dir) = exe_path.parent() {
+            let bundled_candidates = [
+                // macOS .app bundle: Contents/MacOS/<exe> -> Contents/Resources/resources/exiftool/exiftool
+                exe_dir.join("../Resources/resources/exiftool").join(binary_name),
+                exe_dir.join("../Resources/exiftool").join(binary_name),
+                // Windows / Linux packaged layout
+                exe_dir.join("resources/exiftool").join(binary_name),
+                exe_dir.join("exiftool").join(binary_name),
+            ];
+            for candidate in bundled_candidates {
+                if candidate.is_file() {
+                    return Some(candidate);
+                }
+            }
+        }
+    }
+
+    // 2. Development workspace fallback (before bundling)
+    let dev_bundled = PathBuf::from("src-tauri/resources/exiftool").join(binary_name);
+    if dev_bundled.is_file() {
+        return Some(dev_bundled);
+    }
+
+    // 3. Check PATH
     if let Ok(path_var) = std::env::var("PATH") {
         let sep = if cfg!(windows) { ';' } else { ':' };
         for dir in path_var.split(sep) {
@@ -77,7 +103,7 @@ pub fn find_exiftool() -> Option<PathBuf> {
         }
     }
 
-    // 2. Common macOS / Linux / Windows locations
+    // 4. Common macOS / Linux / Windows locations
     let fallbacks: &[&str] = if cfg!(target_os = "macos") {
         &["/opt/homebrew/bin/exiftool", "/usr/local/bin/exiftool", "/usr/bin/exiftool"]
     } else if cfg!(windows) {
@@ -412,6 +438,7 @@ pub fn build_strip_args(options: &StripOptions) -> Vec<String> {
         && options.strip_serials
         && options.strip_personal
         && options.strip_lightroom
+        && options.strip_credentials
         && options.strip_history
         && options.strip_thumbnails
     {
@@ -480,6 +507,14 @@ pub fn build_strip_args(options: &StripOptions) -> Vec<String> {
     if options.strip_lightroom {
         lines.push("-XMP-crs:all=".to_string());
         lines.push("-XMP-lr:all=".to_string());
+        lines.push("-XMP:FilterList=".to_string());
+    }
+
+    if options.strip_credentials {
+        lines.push("-XMP-dcterms:Provenance=".to_string());
+        lines.push("-JUMBF:all=".to_string());
+        lines.push("-C2PA:all=".to_string());
+        lines.push("-XMP-c2pa:all=".to_string());
     }
 
     if options.strip_history {
@@ -534,6 +569,7 @@ mod tests {
             strip_serials: true,
             strip_personal: true,
             strip_lightroom: true,
+            strip_credentials: true,
             strip_history: true,
             strip_thumbnails: true,
             strip_technical: true,
@@ -554,6 +590,7 @@ mod tests {
             strip_serials: true,
             strip_personal: false,
             strip_lightroom: false,
+            strip_credentials: false,
             strip_history: false,
             strip_thumbnails: false,
             strip_technical: false,

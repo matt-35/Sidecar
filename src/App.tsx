@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { BatchCleanModal } from "./components/BatchCleanModal";
 import { Filmstrip } from "./components/Filmstrip";
 import { ImageCanvas } from "./components/ImageCanvas";
 import { Inspector } from "./components/Inspector";
@@ -25,6 +26,7 @@ export default function App() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [isDark, setIsDark] = useState(true);
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
+  const [showBatchModal, setShowBatchModal] = useState(false);
   const [showSaveModal, setShowSaveModal] = useState(false);
   const [toast, setToast] = useState<{ kind: "ok" | "error"; message: string } | null>(null);
 
@@ -311,6 +313,7 @@ export default function App() {
         onUndo={handleUndo}
         onRedo={handleRedo}
         onOpenPrivacyModal={() => setShowPrivacyModal(true)}
+        onOpenBatchModal={() => setShowBatchModal(true)}
         onOpenSaveModal={() => setShowSaveModal(true)}
         onToggleTheme={() => setIsDark((d) => !d)}
       />
@@ -348,6 +351,10 @@ export default function App() {
           onClose={() => setShowPrivacyModal(false)}
           onConfirm={(opts) => void handleExportCleanCopy(opts)}
         />
+      )}
+
+      {showBatchModal && (
+        <BatchCleanModal onClose={() => setShowBatchModal(false)} />
       )}
 
       {showSaveModal && activePhoto && (

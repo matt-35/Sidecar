@@ -20,11 +20,45 @@ export interface StripOptions {
   stripSerials: boolean;
   stripPersonal: boolean;
   stripLightroom: boolean;
+  stripCredentials: boolean;
   stripHistory: boolean;
   stripThumbnails: boolean;
   stripTechnical: boolean;
   keepOrientation: boolean;
   keepIcc: boolean;
+}
+
+export type BatchConflictMode = "skip" | "overwrite" | "renameSuffix";
+
+export interface BatchCleanRequest {
+  inputDir: string;
+  outputDir: string;
+  recursive: boolean;
+  extensions: string[];
+  conflictMode: BatchConflictMode;
+  stripOptions: StripOptions;
+}
+
+export interface BatchProgressEvent {
+  current: number;
+  total: number;
+  fileName: string;
+  status: "cleaned" | "skipped" | "failed";
+  error?: string | null;
+}
+
+export interface BatchFileError {
+  filePath: string;
+  message: string;
+}
+
+export interface BatchCleanReport {
+  total: number;
+  cleaned: number;
+  skipped: number;
+  failed: number;
+  cancelled: boolean;
+  errors: BatchFileError[];
 }
 
 export interface PendingChange {

@@ -1,5 +1,6 @@
 import {
   FolderOpen,
+  Layers,
   Moon,
   Redo2,
   Save,
@@ -20,6 +21,7 @@ interface ToolbarProps {
   onUndo: () => void;
   onRedo: () => void;
   onOpenPrivacyModal: () => void;
+  onOpenBatchModal: () => void;
   onOpenSaveModal: () => void;
   onToggleTheme: () => void;
 }
@@ -35,6 +37,7 @@ export function Toolbar({
   onUndo,
   onRedo,
   onOpenPrivacyModal,
+  onOpenBatchModal,
   onOpenSaveModal,
   onToggleTheme,
 }: ToolbarProps) {
@@ -82,6 +85,15 @@ export function Toolbar({
             {exifStatus.available ? `ExifTool ${exifStatus.version ?? ""}` : "ExifTool Missing"}
           </span>
         )}
+
+        <button
+          onClick={onOpenBatchModal}
+          title="Batch clean a folder of images"
+          className="flex items-center gap-1.5 rounded-md border border-zinc-300 px-2.5 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+        >
+          <Layers className="h-3.5 w-3.5 text-emerald-500" />
+          Batch Clean
+        </button>
 
         <button
           onClick={onOpenPrivacyModal}
