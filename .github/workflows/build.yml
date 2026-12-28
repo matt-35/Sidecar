@@ -145,8 +145,14 @@ jobs:
           path: artifacts
           merge-multiple: true
 
+      - name: Flatten downloaded artifacts
+        run: |
+          mkdir -p release-assets
+          find artifacts -type f -exec cp {} release-assets/ \;
+          ls -la release-assets
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v3
         with:
-          files: artifacts/*
+          files: release-assets/*
           generate_release_notes: true
