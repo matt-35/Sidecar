@@ -1,6 +1,6 @@
-# Developer Guide — Metadata Viewer
+# Developer Guide — Sidecar
 
-This document covers the architecture, local development setup, testing, and standalone packaging for **Metadata Viewer**.
+This document covers the architecture, local development setup, testing, and standalone packaging for **Sidecar**.
 
 For end-user documentation, see [README.md](./README.md).
 
@@ -120,6 +120,7 @@ cargo test --manifest-path src-tauri/Cargo.toml
    mv src-tauri/resources/exiftool/lib/perl5/* src-tauri/resources/exiftool/lib/
    rmdir src-tauri/resources/exiftool/lib/perl5
    sed -i '' '1s|.*|#!/usr/bin/perl|' src-tauri/resources/exiftool/exiftool
+   chmod -R u+w src-tauri/resources/exiftool
    chmod +x src-tauri/resources/exiftool/exiftool
    ```
 2. Verify it runs with macOS's built-in Perl:
@@ -131,8 +132,8 @@ cargo test --manifest-path src-tauri/Cargo.toml
    npm run tauri build
    ```
    Outputs:
-   - `src-tauri/target/release/bundle/macos/Metadata Viewer.app`
-   - `src-tauri/target/release/bundle/dmg/Metadata Viewer_<version>_aarch64.dmg`
+   - `src-tauri/target/release/bundle/macos/Sidecar.app`
+   - `src-tauri/target/release/bundle/dmg/Sidecar_<version>_aarch64.dmg`
 
 > **Note:** For code-signed, notarized macOS distribution (removing the Gatekeeper warning), configure `APPLE_SIGNING_IDENTITY` / notarization credentials per the Tauri v2 macOS signing docs.
 

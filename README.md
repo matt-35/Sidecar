@@ -1,4 +1,4 @@
-# Metadata Viewer
+# Sidecar
 
 A fast, standalone desktop app for viewing and editing photo metadata, inspecting embedded **Adobe Lightroom / Camera Raw edits**, detecting **AI & Content Credentials (C2PA)** metadata, and safely stripping private metadata from single photos or entire folders.
 
@@ -31,10 +31,10 @@ No Homebrew or ExifTool installation is required when using the packaged app—e
 
 ## Installation (macOS)
 
-1. Download or copy `Metadata Viewer_0.1.0_aarch64.dmg`.
-2. Open the `.dmg` and drag **Metadata Viewer** into your **Applications** folder.
+1. Download or copy `Sidecar_0.1.0_aarch64.dmg`.
+2. Open the `.dmg` and drag **Sidecar** into your **Applications** folder.
 3. Because the app is not yet notarized with an Apple Developer certificate, the first time you open it:
-   - **Right-click** **Metadata Viewer** in Applications → **Open** → click **Open**.
+   - **Right-click** **Sidecar** in Applications → **Open** → click **Open**.
    - *(Alternatively, open **System Settings → Privacy & Security** and click **Open Anyway**.)*
 
 ---

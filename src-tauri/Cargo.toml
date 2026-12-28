@@ -2,7 +2,7 @@
 name = "metadata-viewer"
 version = "0.1.0"
 description = "Cross-platform photo metadata viewer and editor with Lightroom edit inspection"
-authors = ["Metadata Viewer"]
+authors = ["Sidecar"]
 edition = "2021"
 
 [lib]
