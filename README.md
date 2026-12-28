@@ -33,9 +33,11 @@ No Homebrew or ExifTool installation is required when using the packaged app—e
 
 1. Download or copy `Sidecar_0.1.0_aarch64.dmg`.
 2. Open the `.dmg` and drag **Sidecar** into your **Applications** folder.
-3. Because the app is not yet notarized with an Apple Developer certificate, the first time you open it:
-   - **Right-click** **Sidecar** in Applications → **Open** → click **Open**.
-   - *(Alternatively, open **System Settings → Privacy & Security** and click **Open Anyway**.)*
+3. Because the app is not yet signed and notarized with an Apple Developer certificate, macOS may show *"Sidecar is damaged and can't be opened"* when downloaded from GitHub (caused by macOS Gatekeeper quarantine, not actual file corruption). After dragging **Sidecar** into **Applications**, run this once in **Terminal**:
+   ```sh
+   xattr -cr /Applications/Sidecar.app
+   ```
+   Then open **Sidecar** normally. *(On older macOS versions, you can alternatively open **System Settings → Privacy & Security** and click **Open Anyway**.)*
 
 ---
 
