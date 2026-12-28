@@ -2,11 +2,7 @@ name: Build Sidecar
 
 on:
   push:
-    branches: [main]
     tags: ["v*"]
-  pull_request:
-    branches: [main]
-  workflow_dispatch:
 
 permissions:
   contents: write
@@ -104,20 +100,17 @@ jobs:
           $dest = "src-tauri\resources\exiftool"
           New-Item -ItemType Directory -Force -Path $dest | Out-Null
 
-          $exePath = (Get-Command exiftool.exe -ErrorAction SilentlyContinue).Source
-          if (-not $exePath) {
-            $found = Get-ChildItem -Path "C:\ProgramData\chocolatey\lib\exiftool" -Filter "exiftool*.exe" -Recurse | Select-Object -First 1
-            if (-not $found) { throw "Could not locate exiftool.exe after Chocolatey install" }
-            $exePath = $found.FullName
-          }
+          # Search Chocolatey's package directory directly (avoid copying the ShimGen shim in bin\)
+          $found = Get-ChildItem -Path "C:\ProgramData\chocolatey\lib\exiftool\tools" -Filter "exiftool*.exe" -Recurse | Select-Object -First 1
+          if (-not $found) { throw "Could not locate real exiftool.exe inside C:\ProgramData\chocolatey\lib\exiftool\tools" }
 
-          $exeDir = Split-Path -Parent $exePath
-          Copy-Item -Path $exePath -Destination (Join-Path $dest "exiftool.exe") -Force
+          $exeDir = $found.DirectoryName
+          Write-Host "Found ExifTool at: $($found.FullName)"
+          Copy-Item -Path $found.FullName -Destination (Join-Path $dest "exiftool.exe") -Force
 
           $filesDir = Join-Path $exeDir "exiftool_files"
-          if (Test-Path $filesDir) {
-            Copy-Item -Path $filesDir -Destination (Join-Path $dest "exiftool_files") -Recurse -Force
-          }
+          if (-not (Test-Path $filesDir)) { throw "Could not locate exiftool_files directory at $filesDir" }
+          Copy-Item -Path $filesDir -Destination (Join-Path $dest "exiftool_files") -Recurse -Force
 
           & (Join-Path $dest "exiftool.exe") -ver
 
