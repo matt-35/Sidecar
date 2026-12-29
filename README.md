@@ -6,6 +6,20 @@ No Homebrew or ExifTool installation is required when using the packaged app—e
 
 ---
 
+## Screenshots
+
+### Lightroom Edits Inspector
+![Sidecar Lightroom Edits Inspector](./docs/screenshots/lightroom-edits.png)
+
+| AI & Content Credentials (C2PA) | Details Editor |
+| --- | --- |
+| ![Sidecar AI and C2PA Tab](./docs/screenshots/ai-c2pa.png) | ![Sidecar Details Editor Tab](./docs/screenshots/details-editor.png) |
+
+### Save Clean Copy
+![Sidecar Save Clean Copy Modal](./docs/screenshots/clean-copy-modal.png)
+
+---
+
 ## Features
 
 - **Lightroom Edits (Read-Only):** Displays applied Adobe Lightroom / Camera Raw (`XMP-crs`) adjustments using static Lightroom-style visual sliders (center-zero tracks, semantic Temperature/Tint/HSL/Vignette gradients), SVG Tone Curves, Color Grading wheels, AI/local masks, crop overlay, and edit history. Toggle **Applied Only** vs. **All Tags**, search edits, or copy a text summary to your clipboard.
